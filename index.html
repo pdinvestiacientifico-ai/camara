@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Visor Multi-Cámara — Multipantalla</title>
+  <title>Visor Global Multi-Cámara</title>
   <style>
     :root {
       --bg: #0b1120; --panel: #111827; --card: #162033; --text: #f8fafc;
@@ -13,36 +13,29 @@
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header {
       position: sticky; top: 0; z-index: 20;
-      display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between;
-      padding: .75rem 1rem; background: rgba(17, 24, 39, .95); backdrop-filter: blur(8px);
+      display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; justify-content: space-between;
+      padding: .7rem 1rem; background: rgba(17, 24, 39, .96); backdrop-filter: blur(8px);
       border-bottom: 1px solid rgba(255,255,255,.08);
     }
-    .brand { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
     .pill { font-size: .78rem; padding: .2rem .55rem; border-radius: 999px; background: #1e293b; color: var(--accent); }
-    .controls { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
     input, select, button {
-      padding: .45rem .65rem; border-radius: .45rem; border: 1px solid rgba(255,255,255,.14);
-      background: #0b1220; color: var(--text); font-size: .85rem;
+      padding: .42rem .6rem; border-radius: .45rem; border: 1px solid rgba(255,255,255,.14);
+      background: #0b1220; color: var(--text); font-size: .84rem;
     }
     button { cursor: pointer; background: var(--accent); color: #062033; font-weight: 700; border: none; }
     button.secondary { background: #263248; color: var(--text); font-weight: 500; }
-    button.active { outline: 2px solid var(--accent); }
+    button.active { outline: 2px solid var(--ok); }
 
     main {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: .75rem;
-      padding: .75rem;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .75rem; padding: .75rem;
     }
     main.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    main.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     main.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    @media (max-width: 900px) {
-      main.cols-3, main.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 560px) {
-      main, main.cols-2, main.cols-3, main.cols-4 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { main, main.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { main, main.cols-2, main.cols-4 { grid-template-columns: 1fr; } }
 
     .cam-card {
       background: var(--card); border-radius: .65rem; overflow: hidden;
@@ -50,69 +43,68 @@
     }
     .cam-header {
       display: flex; justify-content: space-between; align-items: center; gap: .5rem;
-      padding: .5rem .75rem; background: rgba(0,0,0,.3); font-size: .85rem;
+      padding: .48rem .72rem; background: rgba(0,0,0,.32); font-size: .84rem;
     }
     .cam-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .status { font-size: .72rem; padding: .14rem .5rem; border-radius: 999px; background: #334155; flex-shrink: 0; }
     .status.ok { background: rgba(34,197,94,.2); color: #86efac; }
     .status.warn { background: rgba(245,158,11,.2); color: #fde68a; }
     .status.err { background: rgba(239,68,68,.2); color: #fca5a5; }
-
     .viewport { position: relative; aspect-ratio: 16 / 9; background: #050811; width: 100%; }
-    .viewport video, .viewport img, .viewport iframe {
-      width: 100%; height: 100%; border: 0; object-fit: cover; display: block;
-    }
-    .cam-actions {
-      display: flex; gap: .35rem; padding: .45rem .7rem; justify-content: flex-end; background: rgba(0,0,0,.18);
-    }
-    .cam-actions button { padding: .28rem .55rem; font-size: .76rem; }
-    .msg { grid-column: 1 / -1; color: var(--muted); padding: 1rem; text-align: center; }
+    .viewport video, .viewport img, .viewport iframe { width: 100%; height: 100%; border: 0; object-fit: cover; display: block; }
+    .cam-actions { display: flex; gap: .35rem; padding: .42rem .68rem; justify-content: flex-end; background: rgba(0,0,0,.18); }
+    .cam-actions button { padding: .26rem .52rem; font-size: .75rem; }
+    .msg { grid-column: 1 / -1; color: var(--muted); padding: 1.5rem; text-align: center; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <strong>Multipantalla Cámaras</strong>
-      <span class="pill" id="statsPill">0 / 0 activas</span>
-      <select id="layoutSelect" title="Diseño de multipantalla">
-        <option value="auto">Auto</option>
-        <option value="cols-2">2x2 / 2 col</option>
-        <option value="cols-3" selected>3x3 / 3 col</option>
-        <option value="cols-4">4x4 / 4 col</option>
+      <strong>Visor Global</strong>
+      <span class="pill" id="statsPill">0 cargadas</span>
+      <select id="layoutSelect">
+        <option value="cols-2">2 col</option>
+        <option value="cols-3" selected>3 col</option>
+        <option value="cols-4">4 col</option>
+      </select>
+      <select id="pageSizeSelect" title="Cámaras por pantalla">
+        <option value="6">6 / pág</option>
+        <option value="9" selected>9 / pág</option>
+        <option value="12">12 / pág</option>
       </select>
     </div>
 
-    <form class="controls" id="addCameraForm">
-      <input type="text" id="camName" placeholder="Nombre" required />
-      <input type="url" id="camUrl" placeholder="https://...m3u8 o embed" required style="min-width:210px;" />
-      <select id="camType">
-        <option value="auto">Auto</option>
-        <option value="hls">HLS</option>
-        <option value="mjpeg">MJPEG</option>
-        <option value="iframe">Embed</option>
-      </select>
-      <button type="submit">Agregar</button>
-      <button type="button" class="secondary" id="scanBtn">Auto-conectar</button>
-      <button type="button" class="secondary" id="resetBtn">Catálogo base</button>
+    <div class="controls">
+      <input type="url" id="catalogInput" placeholder="URL catálogo JSON o M3U" style="min-width:220px;" />
+      <button type="button" id="loadCatalogBtn">Cargar lista</button>
+      <button type="button" class="secondary" id="prevPageBtn">◀</button>
+      <span class="pill" id="pagePill">Pág 1/1</span>
+      <button type="button" class="secondary" id="nextPageBtn">▶</button>
+      <button type="button" class="secondary" id="rotateBtn">Auto-rotar: OFF</button>
       <button type="button" class="secondary" id="wallFsBtn">Pantalla completa</button>
-    </form>
+    </div>
   </header>
 
-  <main id="grid" class="cols-3"><div class="msg">Conectando cámaras...</div></main>
+  <main id="grid"><div class="msg">Cargando catálogos libres...</div></main>
 
   <script>
-    const STORAGE_KEY = "multi_cams_wall_v1";
+    const CATALOG_STORAGE = "global_cam_catalogs_v1";
     const hlsInstances = new Map();
 
-    // Fuentes públicas de prueba/abiertas (HLS y embeds). Puedes añadir más o pasar ?catalog=URL.json
-    const DEFAULT_CAMERAS = [
-      { id: "c1", name: "Demo HLS Mux", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", type: "hls" },
-      { id: "c2", name: "Big Buck Bunny HLS", url: "https://test-streams.mux.dev/pts_shift/master.m3u8", type: "hls" },
-      { id: "c3", name: "Apple BipBop HLS", url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8", type: "hls" },
-      { id: "c4", name: "NASA TV Public (HLS)", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8", type: "hls" },
-      { id: "c5", name: "EarthCam / Embed Slot 1", url: "", type: "iframe" },
-      { id: "c6", name: "EarthCam / Embed Slot 2", url: "", type: "iframe" }
+    // Fuentes iniciales (puedes sumar JSON/M3U públicos que permitan CORS o usar ?catalog=URL)
+    const DEFAULT_CATALOG_URLS = [
+      // Ejemplo de estructura JSON: [{"name":"Cam 1","url":"https://...m3u8","type":"hls"}]
     ];
+
+    const FALLBACK_STREAMS = [
+      { id: "f1", name: "Demo HLS Mux", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", type: "hls" },
+      { id: "f2", name: "Big Buck Bunny HLS", url: "https://test-streams.mux.dev/pts_shift/master.m3u8", type: "hls" },
+      { id: "f3", name: "NASA TV Public", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8", type: "hls" }
+    ];
+
+    let allCameras = [];
+    let currentPage = 0;
+    let rotateTimer = null;
 
     function escapeHtml(str = "") {
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -128,51 +120,89 @@
       return "iframe";
     }
 
-    function loadLocalCameras() {
+    function parseM3u(text) {
+      const lines = text.split(/\r?\n/);
+      const items = [];
+      let title = "";
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith("#EXTINF:")) {
+          const idx = line.lastIndexOf(",");
+          title = idx >= 0 ? line.slice(idx + 1).trim() : "Cámara M3U";
+        } else if (line.startsWith("https://")) {
+          items.push({
+            id: "m3u-" + items.length + "-" + line.slice(-8),
+            name: title || `Cámara ${items.length + 1}`,
+            url: line,
+            type: detectType(line, "auto")
+          });
+          title = "";
+        }
+      }
+      return items;
+    }
+
+    async function fetchCatalog(url) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 6000);
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
-        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_CAMERAS;
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!res.ok) return [];
+        const raw = await res.text();
+        if (raw.trim().startsWith("#EXTM3U")) return parseM3u(raw);
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data)) return [];
+        return data
+          .filter((x) => x && typeof x.url === "string" && x.url.startsWith("https://"))
+          .map((x, i) => ({
+            id: x.id || `cat-${i}-${Date.now()}`,
+            name: x.name || `Cámara ${i + 1}`,
+            url: x.url,
+            type: detectType(x.url, x.type || "auto")
+          }));
       } catch {
-        return DEFAULT_CAMERAS;
+        clearTimeout(t);
+        return [];
       }
     }
 
-    function saveLocalCameras(cams) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cams));
+    function loadSavedCatalogUrls() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CATALOG_STORAGE) || "[]");
+        return Array.isArray(saved) && saved.length ? saved : DEFAULT_CATALOG_URLS;
+      } catch {
+        return DEFAULT_CATALOG_URLS;
+      }
     }
 
-    async function fetchExternalCatalogIfAny() {
-      const params = new URLSearchParams(location.search);
-      const catalogUrl = params.get("catalog");
-      if (!catalogUrl) return null;
-      try {
-        const res = await fetch(catalogUrl);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return Array.isArray(data) ? data : null;
-      } catch {
-        return null;
-      }
+    function saveCatalogUrls(urls) {
+      localStorage.setItem(CATALOG_STORAGE, JSON.stringify([...new Set(urls)]));
     }
 
     function loadHlsLib() {
       if (window.Hls) return Promise.resolve(window.Hls);
       return new Promise((resolve) => {
-        if (document.querySelector('script[data-hls-cdn]')) {
-          const check = setInterval(() => {
-            if (window.Hls) { clearInterval(check); resolve(window.Hls); }
+        if (document.querySelector("script[data-hls]")) {
+          const iv = setInterval(() => {
+            if (window.Hls) { clearInterval(iv); resolve(window.Hls); }
           }, 120);
-          setTimeout(() => { clearInterval(check); resolve(window.Hls || null); }, 4000);
+          setTimeout(() => { clearInterval(iv); resolve(window.Hls || null); }, 4000);
           return;
         }
         const s = document.createElement("script");
         s.src = "https://cdn.jsdelivr.net/npm/hls.js@latest";
-        s.dataset.hlsCdn = "1";
+        s.dataset.hls = "1";
         s.onload = () => resolve(window.Hls || null);
         s.onerror = () => resolve(null);
         document.head.appendChild(s);
       });
+    }
+
+    function cleanupAllHls() {
+      for (const hls of hlsInstances.values()) hls.destroy();
+      hlsInstances.clear();
     }
 
     function setStatus(id, text, kind = "") {
@@ -180,47 +210,15 @@
       if (!el) return;
       el.textContent = text;
       el.className = `status ${kind}`.trim();
-      updateStats();
-    }
-
-    function updateStats() {
-      const all = document.querySelectorAll("[data-status]").length;
-      const ok = document.querySelectorAll('[data-status].ok').length;
-      document.getElementById("statsPill").textContent = `${ok} / ${all} activas`;
-    }
-
-    function cleanupHls(id) {
-      if (hlsInstances.has(id)) {
-        hlsInstances.get(id).destroy();
-        hlsInstances.delete(id);
-      }
-    }
-
-    async function probeHls(url, timeoutMs = 4500) {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        clearTimeout(t);
-        return res.ok;
-      } catch {
-        clearTimeout(t);
-        // Si CORS bloquea el fetch pero es .m3u8 HTTPS, dejamos que hls.js intente reproducir
-        return url.startsWith("https://");
-      }
     }
 
     async function mountCamera(vp, cam) {
-      cleanupHls(cam.id);
       const type = detectType(cam.url, cam.type);
       setStatus(cam.id, "Conectando...", "warn");
 
       if (type === "hls") {
         const video = document.createElement("video");
-        video.muted = true;
-        video.autoplay = true;
-        video.playsInline = true;
-        video.controls = true;
+        video.muted = true; video.autoplay = true; video.playsInline = true; video.controls = true;
         vp.replaceChildren(video);
 
         if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -230,10 +228,9 @@
           video.play().catch(() => {});
           return;
         }
-
         const Hls = await loadHlsLib();
         if (Hls && Hls.isSupported()) {
-          const hls = new Hls({ lowLatencyMode: true, maxBufferLength: 10 });
+          const hls = new Hls({ lowLatencyMode: true, maxBufferLength: 8 });
           hlsInstances.set(cam.id, hls);
           hls.loadSource(cam.url);
           hls.attachMedia(video);
@@ -241,14 +238,15 @@
             setStatus(cam.id, "En vivo", "ok");
             video.play().catch(() => {});
           });
-          hls.on(Hls.Events.ERROR, (_, data) => {
-            if (data.fatal) {
+          hls.on(Hls.Events.ERROR, (_, d) => {
+            if (d.fatal) {
               setStatus(cam.id, "Sin señal", "err");
-              cleanupHls(cam.id);
+              hls.destroy();
+              hlsInstances.delete(cam.id);
             }
           });
         } else {
-          setStatus(cam.id, "HLS no soportado", "err");
+          setStatus(cam.id, "Sin HLS", "err");
         }
         return;
       }
@@ -271,107 +269,117 @@
       vp.replaceChildren(iframe);
     }
 
-    async function autoConnectAll(cams) {
+    function renderPage() {
+      cleanupAllHls();
       const grid = document.getElementById("grid");
-      const validCams = cams.filter((c) => c && c.url && c.url.startsWith("https://"));
+      const pageSize = Number(document.getElementById("pageSizeSelect").value) || 9;
+      const totalPages = Math.max(1, Math.ceil(allCameras.length / pageSize));
+      currentPage = Math.min(Math.max(0, currentPage), totalPages - 1);
 
-      if (!validCams.length) {
-        grid.innerHTML = `<div class="msg">No hay URLs HTTPS configuradas. Agrega cámaras arriba o usa "Catálogo base".</div>`;
-        updateStats();
-        return;
-      }
+      const start = currentPage * pageSize;
+      const slice = allCameras.slice(start, start + pageSize);
 
-      // Filtra en paralelo los HLS que responden (o mantienen fallback HTTPS)
-      const checked = await Promise.all(validCams.map(async (cam) => {
-        const type = detectType(cam.url, cam.type);
-        if (type === "hls") {
-          const ok = await probeHls(cam.url);
-          return ok ? cam : null;
-        }
-        return cam;
-      }));
+      document.getElementById("statsPill").textContent = `${allCameras.length} en catálogo`;
+      document.getElementById("pagePill").textContent = `Pág ${currentPage + 1}/${totalPages}`;
 
-      const activeList = checked.filter(Boolean);
-      if (!activeList.length) {
-        grid.innerHTML = `<div class="msg">Ninguna cámara respondió en este escaneo.</div>`;
-        updateStats();
+      if (!slice.length) {
+        grid.innerHTML = `<div class="msg">No hay cámaras en el catálogo actual. Pega una URL de catálogo JSON/M3U arriba.</div>`;
         return;
       }
 
       const frag = document.createDocumentFragment();
-      for (const cam of activeList) {
+      for (const cam of slice) {
         const card = document.createElement("article");
         card.className = "cam-card";
         card.innerHTML = `
           <div class="cam-header">
             <strong class="cam-title" title="${escapeHtml(cam.url)}">${escapeHtml(cam.name)}</strong>
-            <span class="status warn" data-status="${cam.id}">En cola</span>
+            <span class="status warn" data-status="${cam.id}">Cola</span>
           </div>
           <div class="viewport"></div>
           <div class="cam-actions">
             <button type="button" class="secondary" data-re>Reconectar</button>
             <button type="button" class="secondary" data-fs>Pantalla completa</button>
-            <button type="button" class="secondary" data-del>Quitar</button>
           </div>
         `;
         const vp = card.querySelector(".viewport");
         card.querySelector("[data-re]").onclick = () => mountCamera(vp, cam);
         card.querySelector("[data-fs]").onclick = () => vp.requestFullscreen?.().catch(() => {});
-        card.querySelector("[data-del]").onclick = () => {
-          cleanupHls(cam.id);
-          const next = loadLocalCameras().filter((x) => x.id !== cam.id);
-          saveLocalCameras(next);
-          autoConnectAll(next);
-        };
         frag.appendChild(card);
         mountCamera(vp, cam);
       }
-
       grid.replaceChildren(frag);
-      updateStats();
     }
 
-    function applyLayout(value) {
+    async function syncCatalogs(extraUrls = []) {
+      const params = new URLSearchParams(location.search);
+      const queryUrl = params.get("catalog");
+      const urls = [...new Set([...(queryUrl ? [queryUrl] : []), ...loadSavedCatalogUrls(), ...extraUrls])];
+
+      const results = await Promise.all(urls.map(fetchCatalog));
+      const merged = results.flat();
+
+      // Deduplica por URL
+      const seen = new Set();
+      allCameras = merged.filter((c) => {
+        if (seen.has(c.url)) return false;
+        seen.add(c.url);
+        return true;
+      });
+
+      if (!allCameras.length) allCameras = FALLBACK_STREAMS;
+      currentPage = 0;
+      renderPage();
+    }
+
+    function applyLayout() {
       const grid = document.getElementById("grid");
-      grid.classList.remove("cols-2", "cols-3", "cols-4");
-      if (value && value !== "auto") grid.classList.add(value);
+      grid.classList.remove("cols-2", "cols-4");
+      const val = document.getElementById("layoutSelect").value;
+      if (val === "cols-2" || val === "cols-4") grid.classList.add(val);
     }
 
-    async function init() {
-      const layoutSelect = document.getElementById("layoutSelect");
-      layoutSelect.addEventListener("change", () => applyLayout(layoutSelect.value));
-      applyLayout(layoutSelect.value);
-
-      document.getElementById("addCameraForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const cams = loadLocalCameras();
-        cams.push({
-          id: "cam-" + Date.now(),
-          name: document.getElementById("camName").value.trim(),
-          url: document.getElementById("camUrl").value.trim(),
-          type: document.getElementById("camType").value
-        });
-        saveLocalCameras(cams);
-        autoConnectAll(cams);
-        e.target.reset();
-      });
-
-      document.getElementById("scanBtn").addEventListener("click", () => autoConnectAll(loadLocalCameras()));
-      document.getElementById("resetBtn").addEventListener("click", () => {
-        saveLocalCameras(DEFAULT_CAMERAS);
-        autoConnectAll(DEFAULT_CAMERAS);
-      });
-      document.getElementById("wallFsBtn").addEventListener("click", () => {
-        document.getElementById("grid").requestFullscreen?.().catch(() => {});
-      });
-
-      const external = await fetchExternalCatalogIfAny();
-      const initial = external || loadLocalCameras();
-      if (external) saveLocalCameras(external);
-      autoConnectAll(initial);
+    function toggleRotation() {
+      const btn = document.getElementById("rotateBtn");
+      if (rotateTimer) {
+        clearInterval(rotateTimer);
+        rotateTimer = null;
+        btn.textContent = "Auto-rotar: OFF";
+        btn.classList.remove("active");
+        return;
+      }
+      rotateTimer = setInterval(() => {
+        const pageSize = Number(document.getElementById("pageSizeSelect").value) || 9;
+        const totalPages = Math.max(1, Math.ceil(allCameras.length / pageSize));
+        currentPage = (currentPage + 1) % totalPages;
+        renderPage();
+      }, 25000);
+      btn.textContent = "Auto-rotar: ON";
+      btn.classList.add("active");
     }
 
-    init();
+    document.getElementById("layoutSelect").onchange = applyLayout;
+    document.getElementById("pageSizeSelect").onchange = () => { currentPage = 0; renderPage(); };
+    document.getElementById("prevPageBtn").onclick = () => { currentPage = Math.max(0, currentPage - 1); renderPage(); };
+    document.getElementById("nextPageBtn").onclick = () => {
+      const pageSize = Number(document.getElementById("pageSizeSelect").value) || 9;
+      const totalPages = Math.max(1, Math.ceil(allCameras.length / pageSize));
+      currentPage = (currentPage + 1) % totalPages;
+      renderPage();
+    };
+    document.getElementById("rotateBtn").onclick = toggleRotation;
+    document.getElementById("wallFsBtn").onclick = () => document.getElementById("grid").requestFullscreen?.().catch(() => {});
+
+    document.getElementById("loadCatalogBtn").onclick = async () => {
+      const url = document.getElementById("catalogInput").value.trim();
+      if (!url.startsWith("https://")) return;
+      const urls = [...loadSavedCatalogUrls(), url];
+      saveCatalogUrls(urls);
+      await syncCatalogs([url]);
+    };
+
+    applyLayout();
+    syncCatalogs();
   </script>
 </body>
 </html>
